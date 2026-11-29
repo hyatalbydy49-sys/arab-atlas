@@ -1,115 +1,345 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Grand Theft GTA — Play in Your Browser</title>
-<meta name="description" content="العب GTA بالمتصفح مباشرة بلا تنزيل وبلا تثبيت">
+<title>Grand Theft GTA</title>
+<meta name="description" content="Play GTA in your browser. No download.">
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; }
   body {
-    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
-    background: linear-gradient(180deg, #0d0221 0%, #2a0a4a 45%, #6a0572 75%, #ff2e88 130%);
-    color:#fff; min-height:100vh; text-align:center; overflow-x:hidden;
-    padding: 28px 16px 40px;
+    font-family:'Segoe UI', Arial, Helvetica, sans-serif; color:#fff;
+    background:#2A2A3D; overflow:hidden; user-select:none;
   }
-  .sun {
-    width:150px; height:150px; margin:10px auto 6px; border-radius:50%;
-    background: linear-gradient(180deg,#ffd319,#ff2975);
-    box-shadow:0 0 60px #ff2975aa, 0 0 120px #ff297555;
+  .screen { position:fixed; inset:0; display:none; }
+  .screen.on { display:block; }
+
+  /* ---------- shared scenery ---------- */
+  .scene {
+    position:absolute; inset:0;
+    background:
+      radial-gradient(120% 60% at 50% 108%, #ff9a3d 0%, #ff2e88 32%, #7b2ff7 58%, #1b1b3a 82%, #101024 100%);
   }
-  h1 {
-    font-size: clamp(34px, 9vw, 64px); letter-spacing:2px; line-height:1.05;
-    color:#fff; text-shadow:0 0 12px #00e5ff, 0 0 34px #00e5ff88, 3px 3px 0 #ff2e88;
-    font-weight:900; direction:ltr;
+  .scene::after{
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(0,0,0,.25), transparent 30%, transparent 55%, rgba(0,0,0,.75));
   }
-  h1 .pink { color:#ff5da2; text-shadow:0 0 12px #ff2e88, 0 0 34px #ff2e8888, 3px 3px 0 #00e5ff; }
-  .sub { margin-top:10px; font-size: clamp(15px,4vw,20px); color:#ffe3f1; }
-  .sub b { color:#00e5ff; }
-  .card {
-    max-width:520px; margin:26px auto 0; background:#00000055; border:1px solid #ffffff2a;
-    border-radius:16px; padding:20px 18px; backdrop-filter: blur(4px);
+  .sun{
+    position:absolute; left:50%; bottom:16%; width:230px; height:230px; margin-left:-115px; border-radius:50%;
+    background:linear-gradient(180deg,#ffd319,#ff2975);
+    box-shadow:0 0 90px #ff2975aa;
+    -webkit-mask-image:repeating-linear-gradient(180deg,#000 0 26px,transparent 26px 30px);
+            mask-image:repeating-linear-gradient(180deg,#000 0 26px,transparent 26px 30px);
   }
-  .check { text-align:right; font-size:14px; color:#cfd8ff; min-height:64px; }
-  .check div { margin:5px 0; opacity:0; transition:opacity .4s; }
-  .check div.on { opacity:1; }
-  .bar { height:10px; background:#ffffff22; border-radius:99px; margin-top:12px; overflow:hidden; }
-  .bar i { display:block; height:100%; width:0; background:linear-gradient(90deg,#00e5ff,#ff2e88); transition:width .5s; }
-  #playBtn {
-    margin-top:22px; border:none; cursor:pointer; width:100%; max-width:340px;
-    font-size:24px; font-weight:900; color:#fff; padding:16px 10px; border-radius:99px;
-    background: linear-gradient(90deg,#ff2e88,#ff7a18);
-    box-shadow:0 6px 26px #ff2e8888; opacity:.35; pointer-events:none; transition:.3s;
+  .palms{ position:absolute; left:0; right:0; bottom:0; height:34%; opacity:.9; }
+  .palms svg{ width:100%; height:100%; display:block; }
+
+  /* ---------- logo ---------- */
+  .logo{ position:relative; width:190px; height:190px; }
+  .logo .v{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:190px; font-weight:900; line-height:1;
+    background:linear-gradient(180deg,#3b6cff 0%,#8a3ffc 30%,#ff2e88 58%,#ff9a3d 82%,#ffd319 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 4px 0 rgba(0,0,0,.55));
   }
-  #playBtn.ready { opacity:1; pointer-events:auto; animation:pulse 1.4s infinite; }
-  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }
-  #prank { display:none; max-width:640px; margin:26px auto 0; }
-  #prank h2 { font-size: clamp(22px,6vw,32px); color:#ffd319; text-shadow:0 0 14px #ffd31988; margin-bottom:14px; }
-  .vid { position:relative; padding-top:56.25%; border-radius:14px; overflow:hidden; box-shadow:0 10px 40px #00000088; }
-  .vid iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
-  .accounts { margin-top:22px; display:flex; flex-direction:column; gap:12px; align-items:center; }
-  .accounts p { font-size:16px; color:#ffe3f1; }
-  .acc {
-    display:block; width:100%; max-width:380px; padding:14px; border-radius:12px;
-    text-decoration:none; color:#fff; font-weight:800; font-size:17px;
+  .logo .words{
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    text-align:center; font-weight:900; font-size:34px; line-height:.95; letter-spacing:1px;
+    color:#fff; text-shadow:2px 2px 0 #000, -2px 2px 0 #000, 2px -2px 0 #000, -2px -2px 0 #000, 0 3px 8px rgba(0,0,0,.7);
   }
-  .tg { background:#229ED9; box-shadow:0 4px 18px #229ED966; }
-  .yt { background:#FF0000; box-shadow:0 4px 18px #FF000066; }
-  .ig { background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf); box-shadow:0 4px 18px #d6297666; }
-  footer { margin-top:34px; font-size:13px; color:#ffffff99; }
+
+  /* ---------- loading ---------- */
+  #load .logo{ position:absolute; top:22px; left:22px; width:120px; height:120px; }
+  #load .logo .v{ font-size:120px; }
+  #load .logo .words{ font-size:21px; }
+  .loadbox{ position:absolute; left:22px; bottom:52px; }
+  .loadpct{ font-size:17px; font-weight:700; letter-spacing:1px; display:flex; align-items:center; gap:8px; }
+  .moon{ width:16px; height:16px; border-radius:50%; border:3px solid #fff; border-top-color:transparent; animation:spin 1s linear infinite; }
+  @keyframes spin{ to{ transform:rotate(360deg);} }
+  .loadstatus{ font-size:12.5px; color:#cfd8ff; margin-top:4px; }
+  .ready{ position:absolute; left:50%; bottom:52px; transform:translateX(-50%); text-align:center; font-weight:800; letter-spacing:2px; font-size:15px; }
+  .ready .tri{ font-size:11px; margin-top:2px; }
+  .thinbar{ position:absolute; left:0; right:0; bottom:0; height:4px; background:rgba(255,255,255,.15); }
+  .thinbar i{ display:block; height:100%; width:0; background:#fff; transition:width .3s; }
+  .startbtn{
+    position:absolute; right:22px; bottom:44px; display:none;
+    background:#fff; color:#111; border:none; border-radius:6px; padding:10px 18px;
+    font-size:15px; font-weight:800; letter-spacing:1px; cursor:pointer;
+  }
+
+  /* ---------- main menu ---------- */
+  #menu .center{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:26px; }
+  .playbtn{
+    background:#f5f5f5; color:#111; border:none; border-radius:99px; padding:14px 34px;
+    font-size:18px; font-weight:900; letter-spacing:1px; cursor:pointer;
+    box-shadow:0 8px 30px rgba(0,0,0,.5);
+  }
+  .playbtn:active{ transform:scale(.97); }
+  .foot{ position:absolute; bottom:16px; font-size:11.5px; letter-spacing:1.5px; color:#e8ecff; font-weight:700; }
+  .foot.l{ left:18px; } .foot.r{ right:18px; text-transform:none; letter-spacing:.4px; font-weight:600; }
+
+  /* ---------- setup / legal template ---------- */
+  .panel{ background:linear-gradient(180deg,#241b3d,#171126); }
+  .panel .tl{ position:absolute; top:16px; left:18px; font-size:12px; font-weight:800; letter-spacing:2px; color:#b9a8ff; }
+  .panel .tr{ position:absolute; top:16px; right:18px; font-size:12px; font-weight:800; letter-spacing:2px; color:#b9a8ff; }
+  .panel .mid{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 22px; text-align:center; gap:16px; }
+  .panel h2{ font-size:clamp(24px,6vw,38px); font-weight:900; letter-spacing:2px; }
+  .dots{ display:flex; gap:7px; }
+  .dots i{ width:8px; height:8px; border-radius:50%; background:#ffffff33; }
+  .dots i.on{ background:#fff; }
+  .panel p.desc{ color:#d9d4ff; font-size:15px; max-width:420px; }
+  .optcard{
+    background:#ffffff10; border:1px solid #ffffff2a; border-radius:10px; padding:14px 20px;
+    font-weight:800; letter-spacing:1px; font-size:14.5px; min-width:min(420px,86vw);
+  }
+  .optcard small{ display:block; font-weight:600; color:#cfc8ff; letter-spacing:.3px; margin-top:3px; font-size:13px; }
+  .navbtn{
+    position:absolute; bottom:22px; background:#fff; color:#111; border:none; border-radius:6px;
+    padding:11px 20px; font-size:14.5px; font-weight:900; letter-spacing:1px; cursor:pointer;
+  }
+  .navbtn:disabled{ opacity:.35; cursor:default; }
+  .navbtn.right{ right:18px; }
+  .ghostbtn{
+    position:absolute; bottom:22px; left:18px; background:transparent; color:#e8ecff; border:none;
+    font-size:13px; font-weight:800; letter-spacing:1.5px; cursor:pointer; padding:11px 6px;
+  }
+  .ghostbtn.back{ left:150px; }
+  input[type=range]{ width:min(420px,80vw); accent-color:#ff2e88; height:28px; }
+  .faintlogo{ opacity:.14; transition:opacity .2s; }
+  .legaltext{ max-width:520px; max-height:46vh; overflow:auto; text-align:left; font-size:13.5px; line-height:1.55; color:#e6e2ff; background:#ffffff08; border:1px solid #ffffff1f; border-radius:10px; padding:14px 16px; }
+  .checkline{ display:flex; gap:10px; align-items:center; background:#ffffff10; border:1px solid #ffffff2a; border-radius:10px; padding:13px 16px; min-width:min(420px,86vw); text-align:left; font-size:14.5px; font-weight:700; cursor:pointer; }
+  .checkline input{ width:19px; height:19px; accent-color:#ff2e88; }
+
+  /* ---------- rickroll ---------- */
+  #rick{ background:#000; }
+  #rick .vidwrap{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; }
+  #rick .vid{ width:100%; max-width:960px; aspect-ratio:16/9; }
+  #rick iframe{ width:100%; height:100%; border:0; }
+  .rickfoot{ position:absolute; left:0; right:0; bottom:0; padding:14px 18px; display:flex; justify-content:space-between; align-items:flex-end; gap:12px; background:linear-gradient(180deg,transparent,rgba(0,0,0,.85)); }
+  .rickcount{ font-weight:900; letter-spacing:1.5px; font-size:14px; }
+  .rickcount small{ display:block; color:#9fe870; font-weight:800; letter-spacing:1px; margin-top:2px; }
+  .rickbtns{ display:flex; gap:10px; }
+  .rickbtns button,.rickbtns a{
+    background:#fff; color:#111; border:none; border-radius:6px; padding:10px 16px;
+    font-size:13.5px; font-weight:900; letter-spacing:1px; cursor:pointer; text-decoration:none;
+  }
+  .accounts{
+    position:absolute; left:50%; transform:translateX(-50%); bottom:74px; width:min(560px,92vw);
+    display:flex; flex-direction:column; gap:9px; align-items:stretch;
+  }
+  .accounts .cap{ text-align:center; font-size:13px; font-weight:800; letter-spacing:1.5px; color:#ffd9ec; text-shadow:0 1px 6px #000; }
+  .acc{ display:block; text-align:center; padding:11px; border-radius:8px; color:#fff; font-weight:900; letter-spacing:1px; text-decoration:none; font-size:14.5px; }
+  .acc.tg{ background:#229ED9; } .acc.yt{ background:#FF0000; } .acc.ig{ background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf); }
+  .credit{ position:absolute; top:12px; left:50%; transform:translateX(-50%); font-size:11.5px; letter-spacing:1px; color:#ffffffcc; font-weight:700; }
+  .credit a{ color:#7dd3fc; text-decoration:none; }
+  @media (max-width:560px){
+    .rickfoot{ flex-direction:column; align-items:center; }
+    .accounts{ bottom:118px; }
+  }
 </style>
 </head>
 <body>
-  <div class="sun"></div>
-  <h1>GRAND <span class="pink">THEFT</span> GTA</h1>
-  <p class="sub">العب <b>GTA</b> بالمتصفح مباشرة — بلا تنزيل وبلا تثبيت 🎮</p>
 
-  <div class="card" id="gate">
-    <div class="check">
-      <div id="c1">✔ فحص الجهاز... تمام</div>
-      <div id="c2">✔ تحميل المدينة... تمام</div>
-      <div id="c3">✔ تجهيز السيارات والمهام... تمام</div>
-    </div>
-    <div class="bar"><i id="barFill"></i></div>
-    <button id="playBtn" onclick="startGame()">▶ العب هسه</button>
+<!-- LOADING -->
+<section class="screen on" id="load">
+  <div class="scene"><div class="sun"></div>
+    <div class="palms"><svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0,30 L0,22 Q6,14 10,20 Q14,10 18,18 Q22,8 27,17 Q33,10 38,19 Q44,12 50,18 Q56,9 62,17 Q68,11 74,19 Q80,10 86,18 Q92,12 100,20 L100,30 Z" fill="#0b0b1c"/></svg></div>
   </div>
+  <div class="logo"><div class="v">V</div><div class="words">grand<br>theft<br>gta</div></div>
+  <div class="loadbox">
+    <div class="loadpct"><span class="moon"></span><span id="pct">LOADING (0%)</span></div>
+    <div class="loadstatus" id="lstatus">Initializing engine...</div>
+  </div>
+  <div class="ready">READY TO START<div class="tri">▲</div></div>
+  <button class="startbtn" id="startBtn" onclick="show('menu')">START [Enter ↵]</button>
+  <div class="thinbar"><i id="thinFill"></i></div>
+</section>
 
-  <div id="prank">
-    <h2>وقعك المقلب 😂😂</h2>
-    <div class="vid">
-      <iframe id="rick" allow="autoplay; encrypted-media" allowfullscreen title="Rick Astley"></iframe>
+<!-- MAIN MENU -->
+<section class="screen" id="menu">
+  <div class="scene"><div class="sun"></div>
+    <div class="palms"><svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0,30 L0,22 Q6,14 10,20 Q14,10 18,18 Q22,8 27,17 Q33,10 38,19 Q44,12 50,18 Q56,9 62,17 Q68,11 74,19 Q80,10 86,18 Q92,12 100,20 L100,30 Z" fill="#0b0b1c"/></svg></div>
+  </div>
+  <div class="center">
+    <div class="logo"><div class="v">V</div><div class="words">grand<br>theft<br>gta</div></div>
+    <button class="playbtn" onclick="show('s1')">PLAY GTGTA [Enter ↵]</button>
+  </div>
+  <div class="foot l">REVERSE-ENGINEERED BROWSER PORT</div>
+  <div class="foot r">Unaffiliated with Rockstar Games</div>
+</section>
+
+<!-- SETUP 1 -->
+<section class="screen panel" id="s1">
+  <div class="tl">BETA BUILD</div><div class="tr">WELCOME TO GTGTA</div>
+  <div class="mid">
+    <h2>NAVIGATION EXPERIENCE</h2>
+    <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+    <p class="desc">Choose how waypoints appear in the HUD.</p>
+    <div class="optcard">HUD MODE<small>Icons + text markers</small></div>
+  </div>
+  <button class="ghostbtn" onclick="show('legal')">SKIP SETUP</button>
+  <button class="navbtn right" onclick="show('s2')">CONTINUE [Enter ↵]</button>
+</section>
+
+<!-- SETUP 2 -->
+<section class="screen panel" id="s2">
+  <div class="tl">BETA BUILD</div><div class="tr">WELCOME TO GTGTA</div>
+  <div class="mid">
+    <h2>UI TEXT SIZE</h2>
+    <div class="dots"><i></i><i class="on"></i><i></i><i></i><i></i></div>
+    <p class="desc">Choose the text size for menus and in-game prompts.</p>
+    <div class="optcard">TEXT SIZE<small>Standard text</small></div>
+  </div>
+  <button class="ghostbtn" onclick="show('legal')">SKIP SETUP</button>
+  <button class="ghostbtn back" onclick="show('s1')">BACK</button>
+  <button class="navbtn right" onclick="show('s3')">CONTINUE [Enter ↵]</button>
+</section>
+
+<!-- SETUP 3 -->
+<section class="screen panel" id="s3">
+  <div class="tl">BETA BUILD</div><div class="tr">WELCOME TO GTGTA</div>
+  <div class="mid">
+    <h2>SUBTITLES</h2>
+    <div class="dots"><i></i><i></i><i class="on"></i><i></i><i></i></div>
+    <p class="desc">Choose how subtitles appear in cutscenes.</p>
+    <div class="optcard">SUBTITLES<small>Show subtitles</small></div>
+  </div>
+  <button class="ghostbtn" onclick="show('legal')">SKIP SETUP</button>
+  <button class="ghostbtn back" onclick="show('s2')">BACK</button>
+  <button class="navbtn right" onclick="show('s4')">CONTINUE [Enter ↵]</button>
+</section>
+
+<!-- SETUP 4 -->
+<section class="screen panel" id="s4">
+  <div class="tl">BETA BUILD</div><div class="tr">WELCOME TO GTGTA</div>
+  <div class="mid">
+    <h2>BRIGHTNESS</h2>
+    <div class="dots"><i></i><i></i><i></i><i class="on"></i><i></i></div>
+    <p class="desc">Adjust until the logo is barely visible.</p>
+    <div class="logo faintlogo" id="faintLogo" style="width:130px;height:130px"><div class="v" style="font-size:130px">V</div><div class="words" style="font-size:23px">grand<br>theft<br>gta</div></div>
+    <input type="range" min="2" max="60" value="14" oninput="document.getElementById('faintLogo').style.opacity=this.value/100">
+  </div>
+  <button class="ghostbtn" onclick="show('legal')">SKIP SETUP</button>
+  <button class="ghostbtn back" onclick="show('s3')">BACK</button>
+  <button class="navbtn right" onclick="show('s5')">CONTINUE [Enter ↵]</button>
+</section>
+
+<!-- SETUP 5 -->
+<section class="screen panel" id="s5">
+  <div class="tl">BETA BUILD</div><div class="tr">WELCOME TO GTGTA</div>
+  <div class="mid">
+    <h2>FINISH SETUP</h2>
+    <div class="dots"><i></i><i></i><i></i><i></i><i class="on"></i></div>
+    <p class="desc">Review your settings and confirm to begin.</p>
+    <div class="optcard">SETTINGS<small>Applied</small></div>
+  </div>
+  <button class="ghostbtn back" style="left:18px" onclick="show('s4')">BACK</button>
+  <button class="navbtn right" onclick="show('legal')">CONTINUE [Enter ↵]</button>
+</section>
+
+<!-- LEGAL -->
+<section class="screen panel" id="legal">
+  <div class="tl">BETA BUILD</div><div class="tr">WELCOME TO GTGTA</div>
+  <div class="mid">
+    <h2>LEGAL NOTICES</h2>
+    <button class="optcard" id="warnBtn" style="cursor:pointer;color:#fff" onclick="openWarn()">Photosensitivity Health Warning</button>
+    <div class="legaltext" id="warnText" style="display:none">
+      A very small percentage of people may experience a seizure when exposed to certain visual images, including flashing lights or patterns that may appear in video games. Even people who have no history of seizures or epilepsy may have an undiagnosed condition that can cause these photosensitive epileptic seizures while watching video games. If you or any of your relatives have a history of seizures or epilepsy, consult a doctor before playing.
     </div>
-    <div class="accounts">
-      <p>وبالمناسبة... تابعني هنا 👇</p>
-      <a class="acc tg" href="https://t.me/alaa3136_1" target="_blank" rel="noopener">✈️ قناتي على تيليغرام</a>
-      <a class="acc yt" href="https://www.youtube.com/@salfamoelna" target="_blank" rel="noopener">▶️ قناتي على يوتيوب</a>
-      <a class="acc ig" href="https://instagram.com/salfa.mo.elna" target="_blank" rel="noopener">📸 إنستغرام</a>
+    <p class="desc" id="countdown" style="display:none">You may continue in 5 seconds</p>
+  </div>
+  <button class="navbtn right" id="legalNext" disabled onclick="show('terms')">Next</button>
+</section>
+
+<!-- TERMS -->
+<section class="screen panel" id="terms">
+  <div class="tl">BETA BUILD</div><div class="tr">WELCOME TO GTGTA</div>
+  <div class="mid">
+    <h2>TERMS &amp; POLICIES</h2>
+    <label class="checkline"><input type="checkbox" id="agree1" onchange="checkAgree()"> I agree to the Privacy Policy</label>
+    <label class="checkline"><input type="checkbox" id="agree2" onchange="checkAgree()"> I agree to the Terms of Use</label>
+  </div>
+  <button class="navbtn right" id="confirmBtn" disabled onclick="startRick()">Confirm</button>
+</section>
+
+<!-- RICKROLL -->
+<section class="screen" id="rick">
+  <div class="credit">© <a href="https://t.me/alaa3136_1" target="_blank" rel="noopener">CD Telegram Channel</a></div>
+  <div class="vidwrap"><div class="vid"><iframe id="rickFrame" allow="autoplay; encrypted-media" allowfullscreen title="Rick Astley"></iframe></div></div>
+  <div class="accounts">
+    <div class="cap">YOU GOT RICKROLLED — FOLLOW ME HERE</div>
+    <a class="acc tg" href="https://t.me/alaa3136_1" target="_blank" rel="noopener">TELEGRAM CHANNEL</a>
+    <a class="acc yt" href="https://www.youtube.com/@salfamoelna" target="_blank" rel="noopener">YOUTUBE</a>
+    <a class="acc ig" href="https://instagram.com/salfa.mo.elna" target="_blank" rel="noopener">INSTAGRAM</a>
+  </div>
+  <div class="rickfoot">
+    <div class="rickcount">RICK'S COUNT <span id="rickCount">1,813,186</span><small><span id="onlineCount">2,063</span> ONLINE</small></div>
+    <div class="rickbtns">
+      <button onclick="passItOn(this)">PASS IT ON</button>
+      <a href="https://x.com/intent/tweet?url=https%3A%2F%2Fhyatalbydy49-sys.github.io%2Farab-atlas%2Fgta%2F" target="_blank" rel="noopener">SHARE ON X</a>
     </div>
   </div>
-
-  <footer>الحقوق محفوظة لقناة <a href="https://t.me/alaa3136_1" target="_blank" rel="noopener" style="color:#7dd3fc;text-decoration:none;font-weight:800">CD على تيليغرام</a> 😂</footer>
+</section>
 
 <script>
-  const steps = [['c1',33],['c2',66],['c3',100]];
-  steps.forEach(([id,w],i)=>{
-    setTimeout(()=>{
-      document.getElementById(id).classList.add('on');
-      document.getElementById('barFill').style.width = w + '%';
-      if (w === 100) document.getElementById('playBtn').classList.add('ready');
-    }, 700*(i+1));
-  });
-  function startGame(){
-    const btn = document.getElementById('playBtn');
-    btn.textContent = 'جاري التحميل...';
-    btn.style.pointerEvents = 'none';
-    setTimeout(()=>{
-      document.getElementById('gate').style.display = 'none';
-      document.getElementById('prank').style.display = 'block';
-      document.getElementById('rick').src =
-        'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&playsinline=1&rel=0';
-      window.scrollTo({top:0, behavior:'smooth'});
-    }, 1500);
+  function show(id){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+    document.getElementById(id).classList.add('on');
   }
+  // loading sequence
+  const statuses = ['Initializing engine...','Compiled world shaders (.fxc)','Streaming city geometry...','Loading vehicles and peds...','Syncing radio stations...','Finalizing world...'];
+  let pct = 0;
+  const pctEl = document.getElementById('pct'), stEl = document.getElementById('lstatus'), fill = document.getElementById('thinFill');
+  const iv = setInterval(()=>{
+    pct = Math.min(100, pct + Math.floor(Math.random()*9)+3);
+    pctEl.textContent = 'LOADING (' + pct + '%)';
+    fill.style.width = pct + '%';
+    stEl.textContent = statuses[Math.min(statuses.length-1, Math.floor(pct/20))];
+    if (pct >= 100){ clearInterval(iv); document.getElementById('startBtn').style.display='block'; }
+  }, 260);
+  // legal countdown
+  function openWarn(){
+    document.getElementById('warnText').style.display='block';
+    const cd = document.getElementById('countdown'); cd.style.display='block';
+    let n = 5;
+    const t = setInterval(()=>{
+      n--;
+      if (n > 0){ cd.textContent = 'You may continue in ' + n + ' seconds'; }
+      else { clearInterval(t); cd.textContent=''; document.getElementById('legalNext').disabled=false; }
+    }, 1000);
+  }
+  function checkAgree(){
+    document.getElementById('confirmBtn').disabled =
+      !(document.getElementById('agree1').checked && document.getElementById('agree2').checked);
+  }
+  function startRick(){
+    show('rick');
+    document.getElementById('rickFrame').src =
+      'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&playsinline=1&rel=0';
+    let c = 1813186, o = 2063;
+    setInterval(()=>{
+      c += Math.floor(Math.random()*4);
+      o = Math.max(1800, o + Math.floor(Math.random()*21)-10);
+      document.getElementById('rickCount').textContent = c.toLocaleString('en-US');
+      document.getElementById('onlineCount').textContent = o.toLocaleString('en-US');
+    }, 2000);
+  }
+  function passItOn(btn){
+    const url = location.href;
+    if (navigator.share){ navigator.share({title:'Grand Theft GTA', url}); }
+    else if (navigator.clipboard){ navigator.clipboard.writeText(url); btn.textContent='LINK COPIED'; setTimeout(()=>btn.textContent='PASS IT ON',1800); }
+  }
+  document.addEventListener('keydown', e=>{
+    if (e.key !== 'Enter') return;
+    const on = document.querySelector('.screen.on');
+    if (!on) return;
+    const map = {load:'startBtn', menu:null, s1:'s2', s2:'s3', s3:'s4', s4:'s5', s5:'legal'};
+    if (on.id === 'menu'){ show('s1'); return; }
+    if (map[on.id] === 'startBtn'){ const b=document.getElementById('startBtn'); if (b.style.display==='block') show('menu'); return; }
+    if (map[on.id]) show(map[on.id]);
+  });
 </script>
 </body>
 </html>

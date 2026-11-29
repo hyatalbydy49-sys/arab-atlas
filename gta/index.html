@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grand Theft GTA — Play in Your Browser</title>
+<meta name="description" content="العب GTA بالمتصفح مباشرة بلا تنزيل وبلا تثبيت">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: linear-gradient(180deg, #0d0221 0%, #2a0a4a 45%, #6a0572 75%, #ff2e88 130%);
+    color:#fff; min-height:100vh; text-align:center; overflow-x:hidden;
+    padding: 28px 16px 40px;
+  }
+  .sun {
+    width:150px; height:150px; margin:10px auto 6px; border-radius:50%;
+    background: linear-gradient(180deg,#ffd319,#ff2975);
+    box-shadow:0 0 60px #ff2975aa, 0 0 120px #ff297555;
+  }
+  h1 {
+    font-size: clamp(34px, 9vw, 64px); letter-spacing:2px; line-height:1.05;
+    color:#fff; text-shadow:0 0 12px #00e5ff, 0 0 34px #00e5ff88, 3px 3px 0 #ff2e88;
+    font-weight:900; direction:ltr;
+  }
+  h1 .pink { color:#ff5da2; text-shadow:0 0 12px #ff2e88, 0 0 34px #ff2e8888, 3px 3px 0 #00e5ff; }
+  .sub { margin-top:10px; font-size: clamp(15px,4vw,20px); color:#ffe3f1; }
+  .sub b { color:#00e5ff; }
+  .card {
+    max-width:520px; margin:26px auto 0; background:#00000055; border:1px solid #ffffff2a;
+    border-radius:16px; padding:20px 18px; backdrop-filter: blur(4px);
+  }
+  .check { text-align:right; font-size:14px; color:#cfd8ff; min-height:64px; }
+  .check div { margin:5px 0; opacity:0; transition:opacity .4s; }
+  .check div.on { opacity:1; }
+  .bar { height:10px; background:#ffffff22; border-radius:99px; margin-top:12px; overflow:hidden; }
+  .bar i { display:block; height:100%; width:0; background:linear-gradient(90deg,#00e5ff,#ff2e88); transition:width .5s; }
+  #playBtn {
+    margin-top:22px; border:none; cursor:pointer; width:100%; max-width:340px;
+    font-size:24px; font-weight:900; color:#fff; padding:16px 10px; border-radius:99px;
+    background: linear-gradient(90deg,#ff2e88,#ff7a18);
+    box-shadow:0 6px 26px #ff2e8888; opacity:.35; pointer-events:none; transition:.3s;
+  }
+  #playBtn.ready { opacity:1; pointer-events:auto; animation:pulse 1.4s infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }
+  #prank { display:none; max-width:640px; margin:26px auto 0; }
+  #prank h2 { font-size: clamp(22px,6vw,32px); color:#ffd319; text-shadow:0 0 14px #ffd31988; margin-bottom:14px; }
+  .vid { position:relative; padding-top:56.25%; border-radius:14px; overflow:hidden; box-shadow:0 10px 40px #00000088; }
+  .vid iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .accounts { margin-top:22px; display:flex; flex-direction:column; gap:12px; align-items:center; }
+  .accounts p { font-size:16px; color:#ffe3f1; }
+  .acc {
+    display:block; width:100%; max-width:380px; padding:14px; border-radius:12px;
+    text-decoration:none; color:#fff; font-weight:800; font-size:17px;
+  }
+  .tg { background:#229ED9; box-shadow:0 4px 18px #229ED966; }
+  .yt { background:#FF0000; box-shadow:0 4px 18px #FF000066; }
+  .ig { background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf); box-shadow:0 4px 18px #d6297666; }
+  footer { margin-top:34px; font-size:13px; color:#ffffff99; }
+</style>
+</head>
+<body>
+  <div class="sun"></div>
+  <h1>GRAND <span class="pink">THEFT</span> GTA</h1>
+  <p class="sub">العب <b>GTA</b> بالمتصفح مباشرة — بلا تنزيل وبلا تثبيت 🎮</p>
+
+  <div class="card" id="gate">
+    <div class="check">
+      <div id="c1">✔ فحص الجهاز... تمام</div>
+      <div id="c2">✔ تحميل المدينة... تمام</div>
+      <div id="c3">✔ تجهيز السيارات والمهام... تمام</div>
+    </div>
+    <div class="bar"><i id="barFill"></i></div>
+    <button id="playBtn" onclick="startGame()">▶ العب هسه</button>
+  </div>
+
+  <div id="prank">
+    <h2>وقعك المقلب 😂😂</h2>
+    <div class="vid">
+      <iframe id="rick" allow="autoplay; encrypted-media" allowfullscreen title="Rick Astley"></iframe>
+    </div>
+    <div class="accounts">
+      <p>وبالمناسبة... تابعني هنا 👇</p>
+      <a class="acc tg" href="https://t.me/alaa3136_1" target="_blank" rel="noopener">✈️ قناتي على تيليغرام</a>
+      <a class="acc yt" href="https://www.youtube.com/@salfamoelna" target="_blank" rel="noopener">▶️ قناتي على يوتيوب</a>
+      <a class="acc ig" href="https://instagram.com/salfa.mo.elna" target="_blank" rel="noopener">📸 إنستغرام</a>
+    </div>
+  </div>
+
+  <footer>مقلب من رضا 😂</footer>
+
+<script>
+  const steps = [['c1',33],['c2',66],['c3',100]];
+  steps.forEach(([id,w],i)=>{
+    setTimeout(()=>{
+      document.getElementById(id).classList.add('on');
+      document.getElementById('barFill').style.width = w + '%';
+      if (w === 100) document.getElementById('playBtn').classList.add('ready');
+    }, 700*(i+1));
+  });
+  function startGame(){
+    const btn = document.getElementById('playBtn');
+    btn.textContent = 'جاري التحميل...';
+    btn.style.pointerEvents = 'none';
+    setTimeout(()=>{
+      document.getElementById('gate').style.display = 'none';
+      document.getElementById('prank').style.display = 'block';
+      document.getElementById('rick').src =
+        'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&playsinline=1&rel=0';
+      window.scrollTo({top:0, behavior:'smooth'});
+    }, 1500);
+  }
+</script>
+</body>
+</html>
